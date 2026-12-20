@@ -1522,7 +1522,28 @@ class Language_Switcher {
 		
 		global $wp;
 
-		return home_url(add_query_arg( $_SERVER['QUERY_STRING'], '', $wp->request));
+		// the current url carries only the query vars that select the page:
+		// any other arg (cache busters, html escaped or re-encoded copies of
+		// the query) would be copied into every switcher and hreflang link
+
+		$public_vars = !empty($wp->public_query_vars) && is_array($wp->public_query_vars) ? $wp->public_query_vars : array();
+
+		$args = array();
+
+		foreach( $_GET as $key => $value ){
+
+			if( !is_string($key) || !is_string($value) || $value === '' ) continue;
+
+			if( $key !== 'lang' && !in_array($key,$public_vars,true) ) continue;
+
+			if( strpos($value,'%') !== false ) continue;
+
+			if( $key === 'lang' && sanitize_title($value) !== $value ) continue;
+
+			$args[$key] = $value;
+		}
+
+		return home_url(add_query_arg( urlencode_deep($args), $wp->request));
 	}
 	
 	public function get_language_urls($languages,$is_shortcode=false){
