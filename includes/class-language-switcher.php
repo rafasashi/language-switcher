@@ -993,7 +993,7 @@ class Language_Switcher {
 				
 				foreach( $post_types as $post_type ){
 					
-					add_filter($post_type . '_custom_fields', array( $this, get_post_type_object( $post_type )->public ? 'add_post_type_language_switcher_with_url' : 'add_post_type_language_switcher_without_url' ));
+					add_filter($this->_base . $post_type . '_custom_fields', array( $this, get_post_type_object( $post_type )->public ? 'add_post_type_language_switcher_with_url' : 'add_post_type_language_switcher_without_url' ));
 				
 					add_filter('manage_'.$post_type.'_posts_columns', array( $this, 'set_language_post_type_columns' ) );
 				

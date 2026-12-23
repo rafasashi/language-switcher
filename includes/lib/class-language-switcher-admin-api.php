@@ -546,7 +546,7 @@ class Language_Switcher_Admin_API {
 	 */
 	public function meta_box_content ( $post, $args ) {
 
-		$fields = apply_filters( $post->post_type . '_custom_fields', array(), $post->post_type );
+		$fields = apply_filters( $this->parent->_base . $post->post_type . '_custom_fields', array(), $post->post_type );
 
 		if ( ! is_array( $fields ) || 0 == count( $fields ) ) return;
 
@@ -594,9 +594,13 @@ class Language_Switcher_Admin_API {
         
 		if( !$post_id || isset($_POST['_inline_edit']) || isset($_GET['bulk_edit']) ) return;
 
+		// only the wp-admin edit form of this post sends every field: any other save (front-end editor, api, versioning, wp_update_post) would blank the fields it does not send
+
+		if( !is_admin() || !isset($_POST['action']) || $_POST['action'] !== 'editpost' || !isset($_POST['post_ID']) || intval($_POST['post_ID']) !== intval($post_id) ) return;
+
 		$post_type = get_post_type( $post_id );
 
-		$fields = apply_filters( $post_type . '_custom_fields', array(), $post_type );
+		$fields = apply_filters( $this->parent->_base . $post_type . '_custom_fields', array(), $post_type );
 		
 		if ( ! is_array( $fields ) || 0 == count( $fields ) ) return;
 		
